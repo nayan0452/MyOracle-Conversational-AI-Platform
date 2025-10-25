@@ -11,12 +11,11 @@ const DEFAULT_CONTAINER_PORT = 8080;
 const DEFAULT_THREADS = process.env.LLAMA_SERVER_THREADS || "4";
 const DEFAULT_CTX = process.env.LLAMA_SERVER_CONTEXT || "4096";
 const DEFAULT_PLATFORM =
-  process.env.LLAMA_DOCKER_PLATFORM ||
-  (process.platform === "darwin" && process.arch === "arm64" ? "linux/amd64" : undefined);
-const HEALTHCHECK_RETRIES = Number(process.env.LLAMA_SERVER_HEALTH_RETRIES || 60);
-const HEALTHCHECK_DELAY_MS = Number(process.env.LLAMA_SERVER_HEALTH_DELAY_MS || 1000);
-const HEALTHCHECK_TIMEOUT_MS = Number(process.env.LLAMA_SERVER_HEALTH_TIMEOUT_MS || 2500);
-const HEALTHCHECK_PATH = process.env.LLAMA_SERVER_HEALTH_PATH || "/health";
+  process.platform === "darwin" && process.arch === "arm64" ? "linux/amd64" : undefined;
+const HEALTHCHECK_RETRIES = 45;
+const HEALTHCHECK_DELAY_MS = 1000;
+const HEALTHCHECK_TIMEOUT_MS = 2500;
+const HEALTHCHECK_PATH = "/health";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
