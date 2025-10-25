@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import ModelUploadForm from "@/components/model-upload-form";
+import ModelControlCard from "@/components/model-control-card";
 import SignOutButton from "@/components/sign-out-button";
 
 export default async function DashboardPage() {
@@ -38,16 +39,16 @@ export default async function DashboardPage() {
         <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-zinc-900">Upload a model</h2>
           <p className="mt-2 text-sm text-zinc-600">
-            Drop a quantized GGUF file from your local drive. We save the
-            checksum and metadata, ready for Docker orchestration in the next
-            iteration.
+            Drop a quantized GGUF file from your local drive. It will land in
+            your local storage and can be mounted into an isolated
+            llama.cpp container on demand.
           </p>
           <div className="mt-6">
             <ModelUploadForm />
           </div>
         </div>
         <div className="rounded-3xl border border-dashed border-zinc-300 bg-zinc-50 p-6">
-          <h2 className="text-lg font-semibold text-zinc-900">Uploaded models</h2>
+          <h2 className="text-lg font-semibold text-zinc-900">Model runners</h2>
           {models.length === 0 ? (
             <p className="mt-3 text-sm text-zinc-600">
               No models yet. Upload a GGUF to initialize your first container.
@@ -55,18 +56,7 @@ export default async function DashboardPage() {
           ) : (
             <ul className="mt-4 space-y-3 text-sm text-zinc-700">
               {models.map((model) => (
-                <li
-                  key={model.id}
-                  className="rounded-2xl border border-zinc-200 bg-white px-4 py-3 shadow-sm"
-                >
-                  <p className="font-medium text-zinc-900">{model.name}</p>
-                  <p className="text-xs text-zinc-500">
-                    {model.originalName} · {(model.fileSize / (1024 * 1024)).toFixed(1)} MB
-                  </p>
-                  <p className="mt-1 truncate text-[11px] text-zinc-400">
-                    {model.checksum}
-                  </p>
-                </li>
+                <ModelControlCard key={model.id} model={model} />
               ))}
             </ul>
           )}

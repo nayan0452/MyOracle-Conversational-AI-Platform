@@ -71,6 +71,11 @@ model ModelRecord {
   fileSize     Int
   checksum     String
   createdAt    DateTime @default(now())
+  lastStartedAt DateTime?
+  containerId  String?
+  containerPort Int?
+  status       String   @default("idle")
+  lastError    String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

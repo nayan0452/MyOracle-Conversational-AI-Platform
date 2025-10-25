@@ -63,10 +63,48 @@ export async function POST(request) {
   });
 
   if (existingModel) {
-    return NextResponse.json(
-      { error: "Model already uploaded", modelId: existingModel.id },
-      { status: 409 }
-    );
+    const existingPath = path.resolve(process.cwd(), existingModel.filePath);
+    try {
+      await stat(existingPath);
+      return NextResponse.json(
+        { error: "Model already uploaded", modelId: existingModel.id },
+        { status: 409 }
+      );
+    } catch (error) {
+      if (error.code !== "ENOENT") {
+        throw error;
+      }
+
+      const existingDir = path.dirname(existingPath);
+      await ensureStorageDir(existingDir);
+      await writeFile(existingPath, buffer);
+
+      const updated = await prisma.modelRecord.update({
+        where: { id: existingModel.id },
+        data: {
+          name: displayName?.trim() || existingModel.name,
+          originalName: file.name,
+          filePath: path.relative(process.cwd(), existingPath),
+          fileSize: buffer.byteLength,
+          checksum,
+          status: "idle",
+          lastError: null,
+        },
+      });
+
+      return NextResponse.json(
+        {
+          model: {
+            id: updated.id,
+            name: updated.name,
+            filePath: updated.filePath,
+            fileSize: updated.fileSize,
+          },
+          restored: true,
+        },
+        { status: 200 }
+      );
+    }
   }
 
   const baseDir = path.join(process.cwd(), "storage", "models", session.user.id);
@@ -84,6 +122,8 @@ export async function POST(request) {
       filePath: path.relative(process.cwd(), storedFilePath),
       fileSize: buffer.byteLength,
       checksum,
+      status: "idle",
+      lastError: null,
     },
   });
 
